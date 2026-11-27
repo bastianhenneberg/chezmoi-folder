@@ -17,3 +17,7 @@ echo "Mic Jack: $(amixer -c2 cget name='Mic Jack' | grep -o 'values=.*')"
 pactl list sources | grep -E "analog-input-mic:" | sed 's/^\s*//'
 mic-fix
 systemctl --user restart voxtype
+# The shell (quickshell) crashes when PipeWire goes away and its crash
+# handler restarts it before PipeWire is back, leaving a dead audio panel.
+echo "Topbar neu starten ..."
+omarchy-restart-shell
