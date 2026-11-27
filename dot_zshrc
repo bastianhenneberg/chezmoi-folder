@@ -120,8 +120,8 @@ export PATH=$PATH:$ANDROID_HOME/emulator
 export PATH=$PATH:$ANDROID_HOME/platform-tools
 export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
 alias reload='source ~/.zshrc'
-# Theme Reload (nach Omarchy Theme-Wechsel)
-alias tr='exec zsh'
+# Theme Reload (nach Omarchy Theme-Wechsel) - zr, nicht tr: tr ist ein Systembefehl
+alias zr='exec zsh'
 export PATH="$HOME/.local/bin:$PATH"
 alias anki='QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu anki'
 
