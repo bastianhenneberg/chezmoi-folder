@@ -1,0 +1,16 @@
+#!/bin/bash
+# Startet voxtype je nach Modus auf GPU (Vulkan) oder CPU.
+# Den Modus setzt voxtype-gpu-guard: Laeuft WoW, ist auf der Grafikkarte
+# kein Platz fuer large-v3 -> CPU. Sonst GPU.
+mode_file="$HOME/.local/state/voxtype/backend"
+mode=$(cat "$mode_file" 2>/dev/null || echo gpu)
+
+if [[ $mode == cpu ]]; then
+  bin=/usr/lib/voxtype/voxtype-avx2
+  grep -qw avx512f /proc/cpuinfo && bin=/usr/lib/voxtype/voxtype-avx512
+  # Kopie der normalen Config, nur mit 16 Threads (gemessen: ~7,6 s statt 15 s)
+  cfg="$HOME/.local/state/voxtype/config-cpu.toml"
+  sed '/^\[whisper\]/a threads = 16' "$HOME/.config/voxtype/config.toml" > "$cfg"
+  exec "$bin" -c "$cfg" daemon
+fi
+exec /usr/bin/voxtype daemon

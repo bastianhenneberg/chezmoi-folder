@@ -1,0 +1,43 @@
+#!/bin/bash
+# Voxtype auf die CPU, wenn auf der Grafikkarte kein Platz fuer large-v3 ist,
+# und zurueck auf die GPU, sobald wieder genug frei ist.
+#
+# Gemessen wird, was ALLE ANDEREN Programme belegen (voxtype selbst zaehlt
+# nicht mit), sonst wuerde voxtype sich selbst rauswerfen.
+# Bekannte Speicherfresser (WoW) schalten sofort um, ohne auf vollen Speicher
+# zu warten - ein voll gelaufener Speicher hat den Treiber schon mal aufgehaengt.
+
+need_mib=3500      # large-v3 braucht ~3 GB + Luft
+back_mib=4500      # erst ab so viel frei zurueck auf GPU (kein Hin-und-Her)
+games='Wow\.exe|WowClassic\.exe|Wow-64\.exe'
+mode_file="$HOME/.local/state/voxtype/backend"
+
+switch_to() {
+  echo "$1" > "$mode_file"
+  systemctl --user restart voxtype.service
+  if [[ $1 == cpu ]]; then msg="Grafikspeicher knapp - Voxtype rechnet auf der CPU ($2)"
+  else msg="Voxtype wieder auf der GPU ($2)"; fi
+  notify-send -a Voxtype "Voxtype" "$msg"
+  echo "$msg"
+  sleep 20   # Neustart abwarten, bevor neu entschieden wird
+}
+
+while true; do
+  have=$(cat "$mode_file" 2>/dev/null || echo gpu)
+  read -r total used < <(nvidia-smi --query-gpu=memory.total,memory.used --format=csv,noheader,nounits | tr -d ',')
+  if [[ -n $total ]]; then
+    own=0
+    while IFS=, read -r pid mem; do
+      [[ $(cat /proc/"$pid"/comm 2>/dev/null) == voxtype* ]] && own=$((own + ${mem// /}))
+    done < <(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader,nounits 2>/dev/null)
+    free_for_us=$((total - (used - own)))
+    game=$(pgrep -f "$games" >/dev/null && echo 1)
+
+    if [[ $have == gpu ]] && { [[ -n $game ]] || (( free_for_us < need_mib )); }; then
+      switch_to cpu "${free_for_us} MiB frei"
+    elif [[ $have == cpu && -z $game ]] && (( free_for_us >= back_mib )); then
+      switch_to gpu "${free_for_us} MiB frei"
+    fi
+  fi
+  sleep 3
+done

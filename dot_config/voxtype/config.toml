@@ -54,7 +54,8 @@ translate = false
 # Übernommen aus der alten hyprwhspr-Konfiguration.
 initial_prompt = "Transkribiere auf Deutsch mit korrekter Groß- und Kleinschreibung, Satzzeichen, Eigennamen und gängigen Fachbegriffen wie AI-Brain, Omarchy, Hyprland, chezmoi, yazi, voxtype, Peppermint."
 
-# Grafikspeicher beim Zocken: siehe ~/.local/bin/zock-modus (Steam-Startoption).
+# Grafikspeicher knapp (z.B. WoW): ~/.local/bin/voxtype-gpu-guard schaltet
+# automatisch auf die CPU-Binary um und zurueck, sobald wieder Platz ist.
 
 # Number of CPU threads for inference (omit for auto-detection)
 # threads = 4

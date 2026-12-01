@@ -1,0 +1,12 @@
+[Unit]
+Description=Voxtype auf CPU umschalten, wenn der Grafikspeicher knapp ist
+PartOf=graphical-session.target
+After=graphical-session.target voxtype.service
+
+[Service]
+ExecStart=%h/.local/bin/voxtype-gpu-guard
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

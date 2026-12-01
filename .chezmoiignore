@@ -78,3 +78,13 @@ install-packages.sh
 mount-smb-shares.sh
 remove-hyprwhspr.sh
 {{ end -}}
+
+{{ if ne .machine "desktop" -}}
+# Voxtype-GPU-Waechter: nur Desktop (RTX 3080, 10 GB, WoW). Schaltet voxtype
+# bei knappem Grafikspeicher auf die CPU. Laptop/codingmachine haben eigene
+# GPU-Aufteilung (gpu.conf) und sind damit nicht getestet.
+.config/systemd/user/voxtype.service.d/backend.conf
+.config/systemd/user/voxtype-gpu-guard.service
+.local/bin/voxtype-launch
+.local/bin/voxtype-gpu-guard
+{{ end -}}

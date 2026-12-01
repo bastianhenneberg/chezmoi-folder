@@ -1,0 +1,10 @@
+#!/bin/bash
+{{ if eq .machine "desktop" -}}
+# Desktop (RTX 3080, 10 GB): voxtype bei knappem Grafikspeicher auf die CPU
+# schalten (~/.local/bin/voxtype-gpu-guard). Inhalt-Hash, damit es nach
+# Aenderungen am Waechter neu laeuft:
+# {{ include "dot_local/bin/executable_voxtype-gpu-guard" | sha256sum }}
+systemctl --user daemon-reload
+systemctl --user enable --now voxtype-gpu-guard.service
+systemctl --user restart voxtype-gpu-guard.service
+{{ end -}}
