@@ -242,6 +242,13 @@ Host desktop
     HostName 100.97.213.113
     User bastian
     IdentityFile ~/.ssh/arch-linux-mobile
+
+# testserver — Hetzner hel1, Ubuntu 26.04, dauerhafter Test-Server für Laravel-Rust-Apps (seit 07.12.2026)
+Host testserver 5.222.66.50
+    HostName 5.222.66.50
+    User root
+    IdentityFile ~/.ssh/arch-linux-mobile
+    IdentitiesOnly yes
 {{- else if eq .machine "laptop" -}}
 Host github.com
     User git
@@ -370,6 +377,13 @@ Host pimarchy-on-the-road
     User bastian
     IdentityFile ~/.ssh/arch-linux-mobile
     IdentitiesOnly yes
+
+# testserver — Hetzner hel1, Ubuntu 26.04, dauerhafter Test-Server für Laravel-Rust-Apps (seit 07.12.2026)
+Host testserver 5.222.66.50
+    HostName 5.222.66.50
+    User root
+    IdentityFile ~/.ssh/arch-linux-mobile
+    IdentitiesOnly yes
 {{- else if eq .machine "desktop" -}}
 Host pimarchy-on-the-road pimarchy
     HostName 100.97.139.120
@@ -492,6 +506,13 @@ Host laptop
     HostName 100.97.56.232
     User bastian
     IdentityFile ~/.ssh/imkr
+
+# testserver — Hetzner hel1, Ubuntu 26.04, dauerhafter Test-Server für Laravel-Rust-Apps (seit 07.12.2026)
+Host testserver 5.222.66.50
+    HostName 5.222.66.50
+    User root
+    IdentityFile ~/.ssh/arch-linux-mobile
+    IdentitiesOnly yes
 
 Host *
     ControlMaster auto
