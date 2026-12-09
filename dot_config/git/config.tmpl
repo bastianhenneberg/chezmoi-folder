@@ -30,6 +30,11 @@
 [user]
 	name = Peppermint Digital
 	email = department@peppermint-digital.de
+# Repositories on Bastian's own GitHub account commit as Bastian, not as the company.
+[includeIf "hasconfig:remote.*.url:git@github.com:bastianhenneberg/**"]
+	path = bastianhenneberg
+[includeIf "hasconfig:remote.*.url:https://github.com/bastianhenneberg/**"]
+	path = bastianhenneberg
 {{- else if or (eq .machine "laptop") (eq .machine "desktop") (eq .machine "pi") -}}
 [alias]
 	co = checkout
