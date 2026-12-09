@@ -144,3 +144,7 @@ export PATH="$HOME/.config/emacs/bin:$PATH"
 
 # imkr: Tab completion for its commands, sessions and hosts (needs compinit, done by oh-my-zsh above)
 command -v imkr >/dev/null 2>&1 && eval "$(imkr completions zsh 2>/dev/null)"
+
+# imkr: Shell-Marken (OSC 133), damit imkr die Eingabezeile sieht und nichts in
+# eine halb getippte Zeile schickt. Wirkt nur innerhalb von imkr (prueft $IMKR).
+command -v imkr >/dev/null 2>&1 && eval "$(imkr shell-integration zsh 2>/dev/null)"
