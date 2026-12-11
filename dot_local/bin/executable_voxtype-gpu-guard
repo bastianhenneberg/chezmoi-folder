@@ -6,17 +6,40 @@
 # nicht mit), sonst wuerde voxtype sich selbst rauswerfen.
 # Bekannte Speicherfresser (WoW) schalten sofort um, ohne auf vollen Speicher
 # zu warten - ein voll gelaufener Speicher hat den Treiber schon mal aufgehaengt.
+# Steam-Spiele (Prozess "reaper") und gamescope zaehlen ebenfalls als Spiel.
+#
+# Im selben Zug wird der Video-Hintergrund (owed, ~1,6 GB VRAM) gestoppt; die
+# Shell zeigt dann das Standbild. Mit voxtype zurueck auf der GPU laeuft er wieder.
 
 need_mib=3500      # large-v3 braucht ~3 GB + Luft
 back_mib=4500      # erst ab so viel frei zurueck auf GPU (kein Hin-und-Her)
 games='Wow\.exe|WowClassic\.exe|Wow-64\.exe'
 mode_file="$HOME/.local/state/voxtype/backend"
+wallpaper_mib=1700 # so viel braucht owed wieder, wenn er zurueckkommt
+
+game_running() {
+  pgrep -f "$games" >/dev/null || pgrep -x reaper >/dev/null ||
+    pgrep -x gamescope >/dev/null || pgrep -x gamescope-wl >/dev/null
+}
+
+wallpaper() {  # wallpaper on|off
+  if [[ $1 == off ]]; then
+    systemctl --user is-active --quiet owed.service && systemctl --user stop owed.service
+  else
+    systemctl --user is-active --quiet owed.service || systemctl --user start owed.service
+  fi
+}
 
 switch_to() {
   echo "$1" > "$mode_file"
+  if [[ $1 == cpu ]]; then
+    wallpaper off
+    msg="Grafikspeicher knapp - Voxtype auf CPU, Video-Hintergrund aus ($2)"
+  else
+    wallpaper on
+    msg="Voxtype wieder auf der GPU, Video-Hintergrund an ($2)"
+  fi
   systemctl --user restart voxtype.service
-  if [[ $1 == cpu ]]; then msg="Grafikspeicher knapp - Voxtype rechnet auf der CPU ($2)"
-  else msg="Voxtype wieder auf der GPU ($2)"; fi
   notify-send -a Voxtype "Voxtype" "$msg"
   echo "$msg"
   sleep 20   # Neustart abwarten, bevor neu entschieden wird
@@ -31,13 +54,15 @@ while true; do
       [[ $(cat /proc/"$pid"/comm 2>/dev/null) == voxtype* ]] && own=$((own + ${mem// /}))
     done < <(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader,nounits 2>/dev/null)
     free_for_us=$((total - (used - own)))
-    game=$(pgrep -f "$games" >/dev/null && echo 1)
+    game=$(game_running && echo 1)
 
     if [[ $have == gpu ]] && { [[ -n $game ]] || (( free_for_us < need_mib )); }; then
       switch_to cpu "${free_for_us} MiB frei"
-    elif [[ $have == cpu && -z $game ]] && (( free_for_us >= back_mib )); then
+    elif [[ $have == cpu && -z $game ]] && (( free_for_us - wallpaper_mib >= back_mib )); then
       switch_to gpu "${free_for_us} MiB frei"
     fi
   fi
+  # Nach Neustart des Guards im CPU-Modus: Hintergrund ebenfalls aus lassen
+  [[ $(cat "$mode_file" 2>/dev/null) == cpu ]] && wallpaper off
   sleep 3
 done
