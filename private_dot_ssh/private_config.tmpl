@@ -249,6 +249,13 @@ Host testserver 5.222.66.50
     User bastian
     IdentityFile ~/.ssh/arch-linux-mobile
     IdentitiesOnly yes
+
+# livekit — Hetzner hel1, Ubuntu 26.04, Medien-Knoten (LiveKit) für die Meetings (seit 28.12.2026)
+Host livekit 5.222.126.142
+    HostName 5.222.126.142
+    User bastian
+    IdentityFile ~/.ssh/arch-linux-mobile
+    IdentitiesOnly yes
 {{- else if eq .machine "laptop" -}}
 Host github.com
     User git
@@ -384,6 +391,13 @@ Host testserver 5.222.66.50
     User bastian
     IdentityFile ~/.ssh/arch-linux-mobile
     IdentitiesOnly yes
+
+# livekit — Hetzner hel1, Ubuntu 26.04, Medien-Knoten (LiveKit) für die Meetings (seit 28.12.2026)
+Host livekit 5.222.126.142
+    HostName 5.222.126.142
+    User bastian
+    IdentityFile ~/.ssh/arch-linux-mobile
+    IdentitiesOnly yes
 {{- else if eq .machine "desktop" -}}
 Host pimarchy-on-the-road pimarchy
     HostName 100.97.139.120
@@ -510,6 +524,13 @@ Host laptop
 # testserver — Hetzner hel1, Ubuntu 26.04, dauerhafter Test-Server für Laravel-Rust-Apps (seit 07.12.2026)
 Host testserver 5.222.66.50
     HostName 5.222.66.50
+    User bastian
+    IdentityFile ~/.ssh/arch-linux-mobile
+    IdentitiesOnly yes
+
+# livekit — Hetzner hel1, Ubuntu 26.04, Medien-Knoten (LiveKit) für die Meetings (seit 28.12.2026)
+Host livekit 5.222.126.142
+    HostName 5.222.126.142
     User bastian
     IdentityFile ~/.ssh/arch-linux-mobile
     IdentitiesOnly yes
